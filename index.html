@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EGUIZABAL HOA SYSTEM</title>
+
+  <!-- Internet access is required to load these CDN dependencies. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f8fafc; color: #1e293b; font-size: 13px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .45; }
+    .tabular-nums, .money { font-variant-numeric: tabular-nums; }
+    .money { white-space: nowrap; }
+    .app-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .app-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .app-scroll::-webkit-scrollbar-track { background: #f8fafc; }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 41, 66, .025);
+    }
+
+    .field {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 8px 10px;
+      color: #1e293b;
+      background: #fff;
+      outline: none;
+    }
+
+    .field:focus {
+      border-color: #33678b;
+      box-shadow: 0 0 0 2px rgba(51, 103, 139, .12);
+    }
+
+    textarea.field { resize: vertical; min-height: 64px; }
+    .field:disabled { background: #f1f5f9; color: #64748b; }
+    .label { display: block; margin-bottom: 5px; font-size: 11px; font-weight: 700; color: #475569; }
+    .button-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 8px 12px;
+      background: #0f2942;
+      color: white;
+      border: 1px solid #0f2942;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+    .button-primary:hover { background: #1b3b57; }
+    .button-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 7px 10px;
+      background: white;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+    .button-secondary:hover { background: #f8fafc; }
+    .button-danger { color: #b91c1c; border-color: #fecaca; }
+    .button-danger:hover { background: #fef2f2; }
+    .table-wrap { overflow: auto; width: 100%; }
+    table { border-collapse: collapse; width: 100%; }
+    th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 10px;
+      letter-spacing: .055em;
+      text-transform: uppercase;
+      font-weight: 800;
+      text-align: left;
+      white-space: nowrap;
+      padding: 10px 11px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    td {
+      padding: 10px 11px;
+      border-bottom: 1px solid #edf2f7;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: #f8fafc; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 3px;
+      border: 1px solid;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .section-title { font-size: 17px; font-weight: 800; color: #0f2942; letter-spacing: -.02em; }
+    .eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: .11em; font-weight: 800; }
+    .icon { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .icon svg { display: block; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+      .panel { box-shadow: none; }
+      .table-wrap { overflow: visible; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <noscript>
+    <div style="padding:24px;font-family:sans-serif">
+      JavaScript is required to run EGUIZABAL HOA SYSTEM.
+    </div>
+  </noscript>
+
+  <script type="text/babel">
+    const { useEffect, useMemo, useState } = React;
+
+    const STORAGE_KEY = "eguizabal_hoa_v1";
+    const YEAR = 2026;
+
+    const PROPERTY_TYPES = [
+      "House & Lot", "Townhouse", "Commercial Lot", "Condo Unit"
+    ];
+
+    const RESIDENCY_STATUSES = ["Homeowner", "Tenant / Renter"];
+    const MEMBERSHIP_STATUSES = ["Active", "Delinquent", "Inactive"];
+
+    const FEE_TYPES = [
+      "Monthly HOA Dues",
+      "Annual Assessment",
+      "Special Assessment",
+      "Clubhouse Rental",
+      "Sticker / Gate Pass"
+    ];
+
+    const METHODS = [
+      "GCash", "Maya", "Bank Transfer", "Check", "Cash", "Petty Cash"
+    ];
+
+    const CATEGORIES = [
+      "Security & Guardhouse",
+      "Utilities (Water/Electric)",
+      "Waste Management",
+      "Landscaping & Grounds",
+      "Repairs & Maintenance",
+      "Admin & Office Supplies",
+      "Insurance & Legal",
+      "Events & Community"
+    ];
+
+    const APPROVALS = ["Approved", "Pending", "Reimbursed"];
+
+    const MONTHS = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const TEXT = {
+      en: {
+        appName: "EGUIZABAL HOA SYSTEM",
+        appSubtitle: "PROPERTY OPERATIONS LEDGER",
+        localDemo: "LOCAL DEMO",
+        reset: "Reset Demo Data",
+        resetConfirm: "Reset all residents, dues, expenses, and settings to the original demo data? This cannot be undone.",
+        resetDone: "Demo data has been reset.",
+        localNotice: "Data is stored only in this browser on this device.",
+        dataEntry: "Data Entry Hub",
+        residents: "Residents",
+        dues: "Dues & Payments",
+        expenses: "Expenses",
+        financials: "Financial Summary",
+        fullView: "Full Operations View",
+        operations: "OPERATIONS",
+        overview: "Overview",
+        dataEntryTitle: "Data Entry Hub",
+        dataEntryDesc: "Register members, record dues, and log operating expenses.",
+        residentTitle: "Add Resident / Member",
+        duesEntryTitle: "Record Dues / Payment",
+        expenseEntryTitle: "Log Expense / Voucher",
+        nextId: "NEXT ID",
+        fullName: "Full Name",
+        unitAddress: "Unit / Lot Address",
+        propertyType: "Property Type",
+        residencyStatus: "Residency Status",
+        membershipStatus: "Membership Status",
+        email: "Email Address",
+        phone: "Phone Number",
+        moveInDate: "Move-In Date",
+        monthlyDues: "Monthly Dues",
+        notes: "Notes",
+        addResident: "Add Resident",
+        billingPeriod: "Billing Period",
+        memberId: "Member ID",
+        selectMember: "Select a member",
+        residentName: "Resident Name",
+        address: "Unit / Address",
+        feeType: "Fee Type",
+        dueDate: "Due Date",
+        amountDue: "Amount Due",
+        lateFee: "Late Fee",
+        paymentDate: "Payment Date",
+        amountPaid: "Amount Paid",
+        paymentMethod: "Payment Method",
+        selectMethod: "Select a method",
+        reference: "Check / Mobile Ref #",
+        recordPayment: "Save Dues Record",
+        expenseDate: "Date",
+        category: "Expense Category",
+        vendor: "Vendor / Payee",
+        description: "Description",
+        checkRef: "Check / Ref #",
+        amount: "Amount",
+        approvalStatus: "Approval Status",
+        receiptNotes: "Receipt / Notes",
+        logExpense: "Log Expense",
+        residentSaved: "Resident added successfully.",
+        duesSaved: "Dues record saved successfully.",
+        expenseSaved: "Expense voucher saved successfully.",
+        requiredFields: "Complete all required fields.",
+        invalidPhone: "Enter an 11-digit mobile number beginning with 09.",
+        paymentDetails: "Payment date and payment method are required when an amount is paid.",
+        residentMasterlist: "Resident & Member Masterlist",
+        residentDesc: "Member profiles and their live account balances.",
+        totalUnits: "Total Registered Units",
+        activeMembers: "Active Members",
+        totalBilledAll: "Total Billed · All Time",
+        totalCollected: "Total Collected",
+        outstanding: "Outstanding Receivables",
+        searchResidents: "Search name, member ID, address, or contact",
+        allStatuses: "All statuses",
+        deleteSelected: "Delete Selected Row",
+        deleteResidentConfirm: "Delete this resident? Residents with dues records cannot be deleted.",
+        residentHasDues: "This resident has dues records. Delete those records first.",
+        noSelection: "Select a row first.",
+        member: "Member ID",
+        contact: "Contact Info",
+        totalBilled: "Total Billed",
+        totalPaid: "Total Paid",
+        currentBalance: "Current Balance",
+        noResults: "No matching records found.",
+        duesTitle: "Dues & Payments Tracker",
+        duesDesc: "Billing, payments, and receivables in one ledger.",
+        billedWithFees: "Total Billed · Incl. Late Fees",
+        outstandingBalance: "Outstanding Balance",
+        collectionRate: "Collection Rate",
+        overdueAccounts: "Overdue Accounts",
+        graceDays: "Grace Days",
+        lateFeePercent: "Late Fee %",
+        settingsHelp: "Changing these settings recalculates late fees and statuses across the ledger.",
+        searchDues: "Search transaction, member, name, or reference",
+        allFeeTypes: "All fee types",
+        allMonths: "All months",
+        transaction: "Transaction",
+        period: "Period",
+        billed: "Billed",
+        paid: "Paid",
+        balance: "Balance",
+        status: "Status",
+        method: "Method",
+        delete: "Delete",
+        deleteDuesConfirm: "Delete this dues record?",
+        expenseTitle: "Expenses & Cash Journal",
+        expenseDesc: "Track operating costs and approval status.",
+        totalExpenses: "Total Expenses Logged",
+        approvedPaid: "Approved / Paid",
+        pendingApproval: "Pending Approval",
+        transactionsCount: "Transactions Count",
+        searchExpenses: "Search voucher, vendor, description, or reference",
+        allCategories: "All categories",
+        voucher: "Voucher",
+        date: "Date",
+        payee: "Vendor / Payee",
+        deleteExpenseConfirm: "Delete this expense voucher?",
+        financeTitle: "Financial Summaries & Profit and Loss",
+        financeDesc: "Cash-based collections and approved operating expenses.",
+        fiscalYear: "Fiscal Year",
+        ytdRevenue: "YTD Revenue Collected",
+        ytdExpenses: "YTD Operating Expenses",
+        netSurplus: "Net Operating Surplus / (Deficit)",
+        efficiency: "Collection Efficiency",
+        monthlyStatement: "Monthly P&L Statement",
+        statementNote: "Revenue uses payment date. Expenses use expense date and include Approved and Reimbursed vouchers.",
+        lineItem: "Line Item",
+        ytdTotal: "YTD Total",
+        percentRevenue: "% of Rev",
+        revenue: "REVENUE COLLECTED",
+        totalRevenue: "Total Revenue",
+        operatingExpenses: "OPERATING EXPENSES",
+        totalOperatingExpenses: "Total Operating Expenses",
+        monthlyNet: "Monthly Net Surplus / (Deficit)",
+        cumulative: "Cumulative Net Cash Flow",
+        chartRevenue: "Monthly Revenue vs. Operating Expenses",
+        chartExpenses: "YTD Operating Expenses by Category",
+        chartNote: "Based on the selected filters and fiscal year.",
+        noChartData: "No data for the selected filters.",
+        filterMonth: "Month",
+        filterStatus: "Status",
+        filterFee: "Fee Type",
+        all: "All",
+        income: "Revenue",
+        expense: "Expenses",
+        selectRow: "Select row",
+        actions: "Actions",
+        noNotes: "—",
+        dataWarning: "Storage is unavailable or full. Changes may not persist in this browser.",
+        loadedBackup: "Saved data could not be read. Demo data has been loaded in memory.",
+        enterPositive: "Enter a valid amount greater than zero.",
+        invalidAmount: "Enter valid non-negative amounts.",
+        settings: "Collection Rules",
+        entryHint: "Fields marked * are required.",
+        liveLookup: "LIVE MEMBER LOOKUP",
+        calculated: "CALCULATED",
+        close: "Close",
+        actual: "Actual",
+        noData: "No data",
+        confirm: "Confirm",
+        cancel: "Cancel"
+      },
+
+      tl: {
+        appName: "EGUIZABAL HOA SYSTEM",
+        appSubtitle: "TALAAN NG OPERASYON NG KOMUNIDAD",
+        localDemo: "LOCAL DEMO",
+        reset: "I-reset ang Demo Data",
+        resetConfirm: "Ibalik sa orihinal na demo data ang lahat ng residente, dues, gastos, at settings? Hindi na ito mababawi.",
+        resetDone: "Na-reset na ang demo data.",
+        localNotice: "Sa browser at device na ito lamang naka-save ang data.",
+        dataEntry: "Data Entry Hub",
+        residents: "Mga Residente",
+        dues: "Dues at Bayad",
+        expenses: "Mga Gastos",
+        financials: "Buod Pinansyal",
+        fullView: "Buong Operations View",
+        operations: "OPERASYON",
+        overview: "Buod",
+        dataEntryTitle: "Data Entry Hub",
+        dataEntryDesc: "Magrehistro ng miyembro, magtala ng dues, at mag-log ng gastos.",
+        residentTitle: "Magdagdag ng Residente / Miyembro",
+        duesEntryTitle: "Magtala ng Dues / Bayad",
+        expenseEntryTitle: "Magtala ng Gastos / Voucher",
+        nextId: "SUSUNOD NA ID",
+        fullName: "Buong Pangalan",
+        unitAddress: "Unit / Lot Address",
+        propertyType: "Uri ng Ari-arian",
+        residencyStatus: "Katayuan ng Paninirahan",
+        membershipStatus: "Katayuan ng Miyembro",
+        email: "Email Address",
+        phone: "Numero ng Telepono",
+        moveInDate: "Petsa ng Paglipat",
+        monthlyDues: "Buwanang Dues",
+        notes: "Mga Tala",
+        addResident: "Idagdag ang Residente",
+        billingPeriod: "Panahon ng Billing",
+        memberId: "Member ID",
+        selectMember: "Pumili ng miyembro",
+        residentName: "Pangalan ng Residente",
+        address: "Unit / Address",
+        feeType: "Uri ng Bayarin",
+        dueDate: "Takdang Petsa",
+        amountDue: "Halagang Dapat Bayaran",
+        lateFee: "Late Fee",
+        paymentDate: "Petsa ng Bayad",
+        amountPaid: "Halagang Binayaran",
+        paymentMethod: "Paraan ng Pagbayad",
+        selectMethod: "Pumili ng paraan",
+        reference: "Check / Mobile Ref #",
+        recordPayment: "I-save ang Dues",
+        expenseDate: "Petsa",
+        category: "Kategorya ng Gastos",
+        vendor: "Vendor / Binayaran",
+        description: "Deskripsyon",
+        checkRef: "Check / Ref #",
+        amount: "Halaga",
+        approvalStatus: "Katayuan ng Approval",
+        receiptNotes: "Resibo / Mga Tala",
+        logExpense: "I-save ang Gastos",
+        residentSaved: "Naidagdag na ang residente.",
+        duesSaved: "Na-save na ang dues record.",
+        expenseSaved: "Na-save na ang expense voucher.",
+        requiredFields: "Kumpletuhin ang lahat ng kinakailangang field.",
+        invalidPhone: "Maglagay ng 11-digit na mobile number na nagsisimula sa 09.",
+        paymentDetails: "Kailangan ang petsa at paraan ng bayad kapag may halagang binayaran.",
+        residentMasterlist: "Masterlist ng Residente at Miyembro",
+        residentDesc: "Mga profile ng miyembro at kasalukuyang balanse.",
+        totalUnits: "Kabuuang Rehistradong Unit",
+        activeMembers: "Aktibong Miyembro",
+        totalBilledAll: "Kabuuang Billing · Lahat ng Panahon",
+        totalCollected: "Kabuuang Nakolekta",
+        outstanding: "Mga Hindi Pa Nakokolekta",
+        searchResidents: "Hanapin ang pangalan, member ID, address, o contact",
+        allStatuses: "Lahat ng status",
+        deleteSelected: "Burahin ang Napiling Row",
+        deleteResidentConfirm: "Burahin ang residenteng ito? Hindi mabubura ang may dues record.",
+        residentHasDues: "May dues record ang residenteng ito. Burahin muna ang mga record na iyon.",
+        noSelection: "Pumili muna ng row.",
+        member: "Member ID",
+        contact: "Contact Info",
+        totalBilled: "Kabuuang Billing",
+        totalPaid: "Kabuuang Bayad",
+        currentBalance: "Kasalukuyang Balanse",
+        noResults: "Walang nahanap na katugmang record.",
+        duesTitle: "Tracker ng Dues at Bayad",
+        duesDesc: "Billing, bayad, at mga balanse sa iisang ledger.",
+        billedWithFees: "Kabuuang Billing · Kasama ang Late Fee",
+        outstandingBalance: "Hindi Pa Bayad",
+        collectionRate: "Porsiyento ng Koleksyon",
+        overdueAccounts: "Mga Overdue na Account",
+        graceDays: "Grace Days",
+        lateFeePercent: "Late Fee %",
+        settingsHelp: "Kapag binago ang settings, muling kukuwentahin ang late fee at status sa ledger.",
+        searchDues: "Hanapin ang transaksyon, miyembro, pangalan, o reference",
+        allFeeTypes: "Lahat ng uri ng bayarin",
+        allMonths: "Lahat ng buwan",
+        transaction: "Transaksyon",
+        period: "Panahon",
+        billed: "Billing",
+        paid: "Bayad",
+        balance: "Balanse",
+        status: "Status",
+        method: "Paraan",
+        delete: "Burahin",
+        deleteDuesConfirm: "Burahin ang dues record na ito?",
+        expenseTitle: "Gastos at Cash Journal",
+        expenseDesc: "Subaybayan ang gastos at approval status.",
+        totalExpenses: "Kabuuang Naitalang Gastos",
+        approvedPaid: "Approved / Nabigyan ng Bayad",
+        pendingApproval: "Naghihintay ng Approval",
+        transactionsCount: "Bilang ng Transaksyon",
+        searchExpenses: "Hanapin ang voucher, vendor, deskripsyon, o reference",
+        allCategories: "Lahat ng kategorya",
+        voucher: "Voucher",
+        date: "Petsa",
+        payee: "Vendor / Binayaran",
+        deleteExpenseConfirm: "Burahin ang expense voucher na ito?",
+        financeTitle: "Buod Pinansyal at Profit and Loss",
+        financeDesc: "Mga nakolektang bayad at aprubadong gastusin.",
+        fiscalYear: "Taong Pinansyal",
+        ytdRevenue: "Nakolektang Kita · YTD",
+        ytdExpenses: "Gastos sa Operasyon · YTD",
+        netSurplus: "Netong Sobra / (Kulang)",
+        efficiency: "Porsiyento ng Koleksyon",
+        monthlyStatement: "Buwanang P&L Statement",
+        statementNote: "Batay sa petsa ng bayad ang kita. Kasama sa gastos ang Approved at Reimbursed na voucher ayon sa petsa ng gastos.",
+        lineItem: "Detalye",
+        ytdTotal: "Kabuuan · YTD",
+        percentRevenue: "% ng Kita",
+        revenue: "NAKOLEKTANG KITA",
+        totalRevenue: "Kabuuang Kita",
+        operatingExpenses: "GASTOS SA OPERASYON",
+        totalOperatingExpenses: "Kabuuang Gastos sa Operasyon",
+        monthlyNet: "Buwanang Sobra / (Kulang)",
+        cumulative: "Pinagsamang Net Cash Flow",
+        chartRevenue: "Buwanang Kita at Gastos sa Operasyon",
+        chartExpenses: "Gastos sa Operasyon ayon sa Kategorya · YTD",
+        chartNote: "Batay sa napiling filters at taong pinansyal.",
+        noChartData: "Walang data para sa napiling filters.",
+        filterMonth: "Buwan",
+        filterStatus: "Status",
+        filterFee: "Uri ng Bayarin",
+        all: "Lahat",
+        income: "Kita",
+        expense: "Gastos",
+        selectRow: "Piliin ang row",
+        actions: "Aksyon",
+        noNotes: "—",
+        dataWarning: "Hindi available o puno ang storage. Maaaring hindi ma-save ang mga pagbabago.",
+        loadedBackup: "Hindi mabasa ang naka-save na data. Demo data muna ang ipinakita.",
+        enterPositive: "Maglagay ng wastong halagang mas mataas sa zero.",
+        invalidAmount: "Maglagay ng wastong halagang hindi negatibo.",
+        settings: "Mga Patakaran sa Koleksyon",
+        entryHint: "Kinakailangan ang mga field na may *.",
+        liveLookup: "LIVE MEMBER LOOKUP",
+        calculated: "KINUWENTA",
+        close: "Isara",
+        actual: "Aktuwal",
+        noData: "Walang data",
+        confirm: "Kumpirmahin",
+        cancel: "Kanselahin"
+      }
+    };
+
+    const VALUE_TL = {
+      "House & Lot": "Bahay at Lupa",
+      "Townhouse": "Townhouse",
+      "Commercial Lot": "Komersyal na Lote",
+      "Condo Unit": "Condo Unit",
+      "Homeowner": "May-ari",
+      "Tenant / Renter": "Nangungupahan",
+      "Active": "Aktibo",
+      "Delinquent": "May Utang",
+      "Inactive": "Hindi Aktibo",
+      "Monthly HOA Dues": "Buwanang HOA Dues",
+      "Annual Assessment": "Taunang Assessment",
+      "Special Assessment": "Espesyal na Assessment",
+      "Clubhouse Rental": "Renta sa Clubhouse",
+      "Sticker / Gate Pass": "Sticker / Gate Pass",
+      "Bank Transfer": "Bank Transfer",
+      "Check": "Tseke",
+      "Cash": "Cash",
+      "Petty Cash": "Petty Cash",
+      "Security & Guardhouse": "Security at Guardhouse",
+      "Utilities (Water/Electric)": "Tubig at Kuryente",
+      "Waste Management": "Pamamahala ng Basura",
+      "Landscaping & Grounds": "Landscaping at Bakuran",
+      "Repairs & Maintenance": "Pagkukumpuni at Maintenance",
+      "Admin & Office Supplies": "Admin at Office Supplies",
+      "Insurance & Legal": "Insurance at Legal",
+      "Events & Community": "Mga Event at Komunidad",
+      "Paid": "Bayad",
+      "Partial": "Bahagyang Bayad",
+      "Pending": "Naghihintay",
+      "Overdue": "Lampas na sa Takda",
+      "Approved": "Aprubado",
+      "Reimbursed": "Na-reimburse",
+      "Rejected": "Tinanggihan"
+    };
+
+    const MONTHS_TL = [
+      "Ene", "Peb", "Mar", "Abr", "May", "Hun",
+      "Hul", "Ago", "Set", "Okt", "Nob", "Dis"
+    ];
+
+    function uid() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    }
+
+    function localToday() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function daysBetween(start, end) {
+      if (!start || !end) return 0;
+      const [sy, sm, sd] = start.split("-").map(Number);
+      const [ey, em, ed] = end.split("-").map(Number);
+      return Math.floor(
+        (Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86400000
+      );
+    }
+
+    function roundMoney(value) {
+      return Math.round((Number(value || 0) + Number.EPSILON) * 100) / 100;
+    }
+
+    function peso(value) {
+      const n = Number(value || 0);
+      const absolute = Math.abs(n).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return n < 0 ? `(₱${absolute})` : `₱${absolute}`;
+    }
+
+    function percent(value) {
+      return `${Number(value || 0).toFixed(1)}%`;
+    }
+
+    function code(prefix, number, width) {
+      return `${prefix}-${String(number).padStart(width, "0")}`;
+    }
+
+    function formatPhone(value) {
+      const digits = String(value || "").replace(/\D/g, "").slice(0, 11);
+      if (digits.length <= 4) return digits;
+      if (digits.length <= 7) return `${digits.slice(0, 4)}-${digits.slice(4)}`;
+      return `${digits.slice(0, 4)}-${digits.slice(4, 7)}-${digits.slice(7)}`;
+    }
+
+    function formatDate(value) {
+      if (!value) return "—";
+      const parts = value.split("-");
+      if (parts.length !== 3) return value;
+      return `${parts[1]}/${parts[2]}/${parts[0]}`;
+    }
+
+    function displayPeriod(value) {
+      if (!value) return "—";
+      const [year, month] = value.split("-");
+      return `${MONTHS[Number(month) - 1] || month} ${year}`;
+    }
+
+    function statusClass(value) {
+      if (["Active", "Paid", "Approved", "Reimbursed"].includes(value)) {
+        return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      }
+      if (["Delinquent", "Overdue", "Rejected"].includes(value)) {
+        return "bg-red-50 text-red-700 border-red-200";
+      }
+      if (value === "Partial") {
+        return "bg-amber-50 text-amber-700 border-amber-200";
+      }
+      if (value === "Pending") {
+        return "bg-blue-50 text-blue-700 border-blue-200";
+      }
+      return "bg-slate-50 text-slate-600 border-slate-200";
+    }
+
+    function calcDues(record, settings, today) {
+      const due = Math.max(0, Number(record.amountDue) || 0);
+      const paid = Math.max(0, Number(record.amountPaid) || 0);
+      const grace = Math.max(0, Number(settings.graceDays) || 0);
+      const rate = Math.max(0, Number(settings.lateFeePercent) || 0);
+
+      /*
+        A recorded full payment before the grace deadline avoids a fee.
+        Otherwise, the fee applies once the payment date or current date
+        falls beyond the grace period. This demo stores one cumulative
+        payment date per dues record, not a partial-payment history.
+      */
+      const evaluationDate = record.paymentDate || today;
+      const late = daysBetween(record.dueDate, evaluationDate) > grace;
+      const lateFee = late ? roundMoney(due * rate / 100) : 0;
+      const billed = roundMoney(due + lateFee);
+      const balance = roundMoney(billed - paid);
+
+      let status = "Pending";
+      if (paid >= billed && billed > 0) status = "Paid";
+      else if (paid > 0) status = "Partial";
+      else if (daysBetween(record.dueDate, today) > grace) status = "Overdue";
+
+      return { due, paid, lateFee, billed, balance, status };
+    }
+
+    function makeSeed() {
+      const people = [
+        ["HOA-001", "Juan Dela Cruz", "Block 1 Lot 1", "House & Lot", "Homeowner", "Active"],
+        ["HOA-002", "Maria Clara Santos", "Block 1 Lot 4", "Townhouse", "Homeowner", "Active"],
+        ["HOA-003", "Liza Soberano-Lim", "Block 2 Lot 7", "House & Lot", "Homeowner", "Delinquent"],
+        ["HOA-004", "Roberto Garcia", "Block 2 Lot 12", "House & Lot", "Homeowner", "Active"],
+        ["HOA-005", "Ana Patricia Reyes", "Block 3 Lot 2", "Townhouse", "Tenant / Renter", "Active"],
+        ["HOA-006", "Miguel Bautista", "Block 3 Lot 9", "House & Lot", "Homeowner", "Active"],
+        ["HOA-007", "Carolina Villanueva", "Block 4 Lot 3", "Condo Unit", "Homeowner", "Active"],
+        ["HOA-008", "Ramon Mendoza", "Block 4 Lot 11", "Commercial Lot", "Homeowner", "Active"],
+        ["HOA-009", "Teresa Aquino", "Block 5 Lot 6", "House & Lot", "Tenant / Renter", "Active"],
+        ["HOA-010", "Paolo Fernandez", "Block 6 Lot 8", "Townhouse", "Homeowner", "Inactive"],
+        ["HOA-012", "Angela Navarro", "Block 7 Lot 5", "House & Lot", "Homeowner", "Active"]
+      ];
+
+      const residents = people.map((p, i) => ({
+        id: uid(),
+        code: p[0],
+        name: p[1],
+        address: p[2],
+        propertyType: p[3],
+        residencyStatus: p[4],
+        membershipStatus: p[5],
+        email: `${p[1].toLowerCase().replace(/[^a-z]+/g, ".").replace(/\.$/, "")}@example.com`,
+        phone: `0917-555-${String(1001 + i).padStart(4, "0")}`,
+        moveInDate: `202${2 + (i % 4)}-${String((i % 9) + 1).padStart(2, "0")}-15`,
+        monthlyDues: p[3] === "Commercial Lot" ? 2500 : 1500,
+        notes: p[0] === "HOA-003" ? "Follow up on overdue balance." : ""
+      }));
+
+      const methods = ["GCash", "Maya", "Bank Transfer", "Check"];
+      const dues = [];
+
+      for (let i = 0; i < 35; i++) {
+        const resident = residents[i % residents.length];
+        const month = Math.floor(i / residents.length) + 1;
+        const mm = String(month).padStart(2, "0");
+        const overdue = resident.code === "HOA-003" || i === 20;
+        const partial = i === 14 || i === 27;
+        const due = resident.monthlyDues;
+        const paid = overdue ? 0 : partial ? 750 : due;
+
+        dues.push({
+          id: uid(),
+          code: code("DUES", i + 1, 4),
+          residentId: resident.id,
+          billingPeriod: `2026-${mm}`,
+          feeType: "Monthly HOA Dues",
+          dueDate: `2026-${mm}-10`,
+          amountDue: due,
+          paymentDate: paid ? `2026-${mm}-08` : "",
+          amountPaid: paid,
+          paymentMethod: paid ? methods[i % methods.length] : "",
+          reference: paid ? `REF-${String(260001 + i)}` : "",
+          notes: overdue ? "For collection follow-up." : ""
+        });
+      }
+
+      const vendors = [
+        "Bantay Security Services",
+        "Meralco",
+        "Clean Streets Services",
+        "Green Patch Landscaping",
+        "Northside Hardware",
+        "Metro Office Supply",
+        "Community Legal Services",
+        "Neighborhood Events Co."
+      ];
+
+      const descriptions = [
+        "Guardhouse security services",
+        "Common area utility bill",
+        "Waste collection service",
+        "Grounds maintenance",
+        "Gate and common area repairs",
+        "Administrative supplies",
+        "Insurance and legal services",
+        "Community activity supplies"
+      ];
+
+      const expenses = Array.from({ length: 18 }, (_, i) => {
+        const categoryIndex = i % CATEGORIES.length;
+        const month = String(Math.floor(i / 3) + 1).padStart(2, "0");
+
+        return {
+          id: uid(),
+          code: code("EXP", i + 1, 4),
+          expenseDate: `2026-${month}-${String(5 + (i % 3) * 7).padStart(2, "0")}`,
+          category: CATEGORIES[categoryIndex],
+          vendor: vendors[categoryIndex],
+          description: descriptions[categoryIndex],
+          paymentMethod: methods[i % methods.length],
+          reference: `EXPREF-${260001 + i}`,
+          amount: [28000, 6400, 4800, 3500, 5200, 1850, 7500, 3200][categoryIndex],
+          approvalStatus: i === 16 || i === 17 ? "Pending" : i === 13 ? "Reimbursed" : "Approved",
+          notes: ""
+        };
+      });
+
+      return {
+        version: 1,
+        language: "en",
+        counters: { resident: 12, dues: 35, expense: 18 },
+        settings: { graceDays: 5, lateFeePercent: 5 },
+        residents,
+        dues,
+        expenses
+      };
+    }
+
+    function validState(value) {
+      return value &&
+        value.version === 1 &&
+        value.settings &&
+        value.counters &&
+        Array.isArray(value.residents) &&
+        Array.isArray(value.dues) &&
+        Array.isArray(value.expenses);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { data: makeSeed(), warning: "" };
+        const parsed = JSON.parse(raw);
+        if (!validState(parsed)) throw new Error("Invalid stored data");
+        return { data: parsed, warning: "" };
+      } catch (error) {
+        return { data: makeSeed(), warning: "loadedBackup" };
+      }
+    }
+
+    function Icon({ name, size = 16, className = "" }) {
+      const ref = React.useRef(null);
+
+      useEffect(() => {
+        if (!ref.current) return;
+        ref.current.innerHTML = "";
+
+        if (!window.lucide || !window.lucide.icons || !window.lucide.icons[name]) {
+          return;
+        }
+
+        const icon = window.lucide.createElement(window.lucide.icons[name]);
+        icon.setAttribute("width", size);
+        icon.setAttribute("height", size);
+        icon.setAttribute("stroke-width", "1.8");
+        ref.current.appendChild(icon);
+      }, [name, size]);
+
+      return <span ref={ref} className={`icon ${className}`} aria-hidden="true" />;
+    }
+
+    function Badge({ value, translate }) {
+      return (
+        <span className={`badge ${statusClass(value)}`}>
+          {translate(value)}
+        </span>
+      );
+    }
+
+    function Money({ value, className = "" }) {
+      return (
+        <span className={`money ${Number(value) < 0 ? "text-red-700" : ""} ${className}`}>
+          {peso(value)}
+        </span>
+      );
+    }
+
+    function Field({ label, required, children, className = "" }) {
+      return (
+        <label className={`block ${className}`}>
+          <span className="label">
+            {label}{required && <span className="text-red-600"> *</span>}
+          </span>
+          {children}
+        </label>
+      );
+    }
+
+    function SelectOptions({ values, translate }) {
+      return values.map(value => (
+        <option key={value} value={value}>{translate(value)}</option>
+      ));
+    }
+
+    function StatCard({ label, value, icon, tone = "navy", sub }) {
+      const tones = {
+        navy: "text-[#0f2942] bg-slate-100",
+        green: "text-emerald-700 bg-emerald-50",
+        amber: "text-amber-700 bg-amber-50",
+        red: "text-red-700 bg-red-50",
+        blue: "text-blue-700 bg-blue-50"
+      };
+
+      return (
+        <div className="panel min-w-0 p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[10px] font-extrabold uppercase tracking-[.07em] text-slate-500 leading-4">
+                {label}
+              </div>
+              <div className="mt-2 text-[19px] font-extrabold tracking-tight text-[#0f2942] tabular-nums leading-tight">
+                {value}
+              </div>
+              {sub && <div className="mt-1 text-[11px] text-slate-500">{sub}</div>}
+            </div>
+            <span className={`inline-flex h-9 w-9 items-center justify-center rounded-sm ${tones[tone]}`}>
+              <Icon name={icon} size={17} />
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    function SectionHeading({ eyebrow, title, description, action }) {
+      return (
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="eyebrow text-slate-400">{eyebrow}</div>
+            <h2 className="section-title mt-1">{title}</h2>
+            {description && <p className="mt-1 text-xs text-slate-500">{description}</p>}
+          </div>
+          {action}
+        </div>
+      );
+    }
+
+    function EmptyRow({ colSpan, text }) {
+      return (
+        <tr>
+          <td colSpan={colSpan} className="py-10 text-center text-slate-400">
+            {text}
+          </td>
+        </tr>
+      );
+    }
+
+    function FormHeader({ icon, title, codeValue, t }) {
+      return (
+        <div className="border-b border-slate-200 px-4 py-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-slate-100 text-[#0f2942]">
+                <Icon name={icon} size={16} />
+              </span>
+              <h3 className="font-extrabold text-[#0f2942]">{title}</h3>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between border border-slate-200 bg-slate-50 px-3 py-2">
+            <span className="eyebrow text-slate-500">{t("nextId")}</span>
+            <span className="font-mono text-xs font-bold text-[#0f2942]">{codeValue}</span>
+          </div>
+        </div>
+      );
+    }
+
+    function DataEntry({ data, setData, t, translate, notify, today }) {
+      const emptyResident = () => ({
+        name: "",
+        address: "",
+        propertyType: PROPERTY_TYPES[0],
+        residencyStatus: RESIDENCY_STATUSES[0],
+        membershipStatus: MEMBERSHIP_STATUSES[0],
+        email: "",
+        phone: "",
+        moveInDate: "",
+        monthlyDues: "1500.00",
+        notes: ""
+      });
+
+      const emptyDues = () => ({
+        billingPeriod: today.slice(0, 7),
+        residentId: "",
+        feeType: FEE_TYPES[0],
+        dueDate: today,
+        amountDue: "",
+        paymentDate: "",
+        amountPaid: "0.00",
+        paymentMethod: "",
+        reference: "",
+        notes: ""
+      });
+
+      const emptyExpense = () => ({
+        expenseDate: today,
+        category: CATEGORIES[0],
+        vendor: "",
+        description: "",
+        paymentMethod: METHODS[0],
+        reference: "",
+        amount: "",
+        approvalStatus: APPROVALS[0],
+        notes: ""
+      });
+
+      const [residentForm, setResidentForm] = useState(emptyResident);
+      const [duesForm, setDuesForm] = useState(emptyDues);
+      const [expenseForm, setExpenseForm] = useState(emptyExpense);
+
+      const selectedResident = data.residents.find(r => r.id === duesForm.residentId);
+      const duesPreview = calcDues(duesForm, data.settings, today);
+
+      function updateResident(key, value) {
+        setResidentForm(previous => ({ ...previous, [key]: value }));
+      }
+
+      function updateDues(key, value) {
+        setDuesForm(previous => ({ ...previous, [key]: value }));
+      }
+
+      function updateExpense(key, value) {
+        setExpenseForm(previous => ({ ...previous, [key]: value }));
+      }
+
+      function submitResident(event) {
+        event.preventDefault();
+
+        if (!residentForm.name.trim() || !residentForm.address.trim()) {
+          notify(t("requiredFields"), "error");
+          return;
+        }
+
+        const digits = residentForm.phone.replace(/\D/g, "");
+        if (digits && !/^09\d{9}$/.test(digits)) {
+          notify(t("invalidPhone"), "error");
+          return;
+        }
+
+        const amount = Number(residentForm.monthlyDues);
+        if (!Number.isFinite(amount) || amount < 0) {
+          notify(t("invalidAmount"), "error");
+          return;
+        }
+
+        setData(previous => {
+          const next = previous.counters.resident + 1;
+          return {
+            ...previous,
+            counters: { ...previous.counters, resident: next },
+            residents: [
+              ...previous.residents,
+              {
+                ...residentForm,
+                id: uid(),
+                code: code("HOA", next, 3),
+                name: residentForm.name.trim(),
+                address: residentForm.address.trim(),
+                monthlyDues: roundMoney(amount)
+              }
+            ]
+          };
+        });
+
+        setResidentForm(emptyResident());
+        notify(t("residentSaved"));
+      }
+
+      function selectResident(id) {
+        const resident = data.residents.find(item => item.id === id);
+        setDuesForm(previous => ({
+          ...previous,
+          residentId: id,
+          amountDue: resident ? Number(resident.monthlyDues).toFixed(2) : ""
+        }));
+      }
+
+      function submitDues(event) {
+        event.preventDefault();
+
+        if (!duesForm.residentId || !duesForm.billingPeriod || !duesForm.dueDate || duesForm.amountDue === "") {
+          notify(t("requiredFields"), "error");
+          return;
+        }
+
+        if (!data.residents.some(r => r.id === duesForm.residentId)) {
+          notify(t("selectMember"), "error");
+          return;
+        }
+
+        const due = Number(duesForm.amountDue);
+        const paid = Number(duesForm.amountPaid);
+
+        if (!Number.isFinite(due) || !Number.isFinite(paid) || due <= 0 || paid < 0) {
+          notify(t("invalidAmount"), "error");
+          return;
+        }
+
+        if (paid > 0 && (!duesForm.paymentDate || !duesForm.paymentMethod)) {
+          notify(t("paymentDetails"), "error");
+          return;
+        }
+
+        setData(previous => {
+          const next = previous.counters.dues + 1;
+          return {
+            ...previous,
+            counters: { ...previous.counters, dues: next },
+            dues: [
+              ...previous.dues,
+              {
+                ...duesForm,
+                id: uid(),
+                code: code("DUES", next, 4),
+                amountDue: roundMoney(due),
+                amountPaid: roundMoney(paid)
+              }
+            ]
+          };
+        });
+
+        setDuesForm(emptyDues());
+        notify(t("duesSaved"));
+      }
+
+      function submitExpense(event) {
+        event.preventDefault();
+
+        if (!expenseForm.expenseDate || !expenseForm.vendor.trim() || !expenseForm.description.trim()) {
+          notify(t("requiredFields"), "error");
+          return;
+        }
+
+        const amount = Number(expenseForm.amount);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          notify(t("enterPositive"), "error");
+          return;
+        }
+
+        setData(previous => {
+          const next = previous.counters.expense + 1;
+          return {
+            ...previous,
+            counters: { ...previous.counters, expense: next },
+            expenses: [
+              ...previous.expenses,
+              {
+                ...expenseForm,
+                id: uid(),
+                code: code("EXP", next, 4),
+                vendor: expenseForm.vendor.trim(),
+                description: expenseForm.description.trim(),
+                amount: roundMoney(amount)
+              }
+            ]
+          };
+        });
+
+        setExpenseForm(emptyExpense());
+        notify(t("expenseSaved"));
+      }
+
+      return (
+        <section id="entry" className="scroll-mt-4">
+          <SectionHeading
+            eyebrow={t("operations")}
+            title={t("dataEntryTitle")}
+            description={t("dataEntryDesc")}
+            action={<span className="text-[11px] font-semibold text-slate-400">{t("entryHint")}</span>}
+          />
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+            <form className="panel" onSubmit={submitResident}>
+              <FormHeader
+                icon="UserPlus"
+                title={t("residentTitle")}
+                codeValue={code("HOA", data.counters.resident + 1, 3)}
+                t={t}
+              />
+
+              <div className="space-y-3 p-4">
+                <Field label={t("fullName")} required>
+                  <input className="field" required value={residentForm.name}
+                    onChange={e => updateResident("name", e.target.value)} />
+                </Field>
+
+                <Field label={t("unitAddress")} required>
+                  <input className="field" required value={residentForm.address}
+                    onChange={e => updateResident("address", e.target.value)} />
+                </Field>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t("propertyType")}>
+                    <select className="field" value={residentForm.propertyType}
+                      onChange={e => updateResident("propertyType", e.target.value)}>
+                      <SelectOptions values={PROPERTY_TYPES} translate={translate} />
+                    </select>
+                  </Field>
+
+                  <Field label={t("residencyStatus")}>
+                    <select className="field" value={residentForm.residencyStatus}
+                      onChange={e => updateResident("residencyStatus", e.target.value)}>
+                      <SelectOptions values={RESIDENCY_STATUSES} translate={translate} />
+                    </select>
+                  </Field>
+                </div>
+
+                <Field label={t("membershipStatus")}>
+                  <select className="field" value={residentForm.membershipStatus}
+                    onChange={e => updateResident("membershipStatus", e.target.value)}>
+                    <SelectOptions values={MEMBERSHIP_STATUSES} translate={translate} />
+                  </select>
+                </Field>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t("email")}>
+                    <input className="field" type="email" value={residentForm.email}
+                      onChange={e => updateResident("email", e.target.value)} />
+                  </Field>
+
+                  <Field label={t("phone")}>
+                    <input className="field" inputMode="numeric" placeholder="09XX-XXX-XXXX"
+                      value={residentForm.phone}
+                      onChange={e => updateResident("phone", formatPhone(e.target.value))} />
+                  </Field>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t("moveInDate")}>
+                    <input className="field" type="date" value={residentForm.moveInDate}
+                      onChange={e => updateResident("moveInDate", e.target.value)} />
+                  </Field>
+
+                  <Field label={`${t("monthlyDues")} (₱)`}>
+                    <input className="field tabular-nums" type="number" min="0" step="0.01"
+                      value={residentForm.monthlyDues}
+                      onChange={e => updateResident("monthlyDues", e.target.value)} />
+                  </Field>
+                </div>
+
+                <Field label={t("notes")}>
+                  <textarea className="field" value={residentForm.notes}
+                    onChange={e => updateResident("notes", e.target.value)} />
+                </Field>
+
+                <button className="button-primary w-full" type="submit">
+                  <Icon name="Plus" size={15} /> {t("addResident")}
+                </button>
+              </div>
+            </form>
+
+            <form className="panel" onSubmit={submitDues}>
+              <FormHeader
+                icon="Receipt"
+                title={t("duesEntryTitle")}
+                codeValue={code("DUES", data.counters.dues + 1, 4)}
+                t={t}
+              />
+
+              <div className="space-y-3 p-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t("billingPeriod")} required>
+                    <input className="field" type="month" required value={duesForm.billingPeriod}
+                      onChange={e => updateDues("billingPeriod", e.target.value)} />
+                  </Field>
+
+                  <Field label={t("memberId")} required>
+                    <select className="field" required value={duesForm.residentId}
+                      onChange={e => selectResident(e.target.value)}>
+                      <option value="">{t("selectMember")}</option>
+                      {data.residents.map(resident => (
+                        <option key={resident.id} value={resident.id}>
+                          {resident.code} · {resident.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+
+                <div className="border border-slate-200 bg-slate-50 p-3">
+                  <div className="eyebrow mb-2 text-slate-400">{t("liveLookup")}</div>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <div className="text-slate-500">{t("residentName")}</div>
+                      <div className="mt-1 font-bold text-slate-700">{selectedResident?.name || "—"}</div>
+                    </div>
+                    <div>
+                      <div className="text-slate-500">{t("address")}</div>
+                      <div className="mt-1 font-bold text-slate-700">{selectedResident?.address || "—"}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t("feeType")}>
+                    <select className="field" value={duesForm.feeType}
+                      onChange={e => updateDues("feeType", e.target.value)}>
+                      <SelectOptions values={FEE_TYPES} translate={translate} />
+                    </select>
+                  </Field>
+
+                  <Field label={t("dueDate")} required>
+                    <input className="field" type="date" required value={duesForm.dueDate}
+                      onChange={e => updateDues("dueDate", e.target.value)} />
+                  </Field>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={`${t("amountDue")} (₱)`} required>
+                    <input className="field tabular-nums" type="number" min="0.01" step="0.01" required
+                      value={duesForm.amountDue}
+                      onChange={e => updateDues("amountDue", e.target.value)} />
+                  </Field>
+
+                  <Field label={`${t("amountPaid")} (₱)`}>
+                    <input className="field tabular-nums" type="number" min="0" step="0.01"
+                      value={duesForm.amountPaid}
+                      onChange={e => updateDues("amountPaid", e.target.value)} />
+                  </Field>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t("paymentDate")}>
+                    <input className="field" type="date" value={duesForm.paymentDate}
+                      onChange={e => updateDues("paymentDate", e.target.value)} />
+                  </Field>
+
+                  <Field label={t("paymentMethod")}>
+                    <select className="field" value={duesForm.paymentMethod}
+                      onChange={e => updateDues("paymentMethod", e.target.value)}>
+                      <option value="">{t("selectMethod")}</option>
+                      <SelectOptions values={METHODS} translate={translate} />
+                    </select>
+                  </Field>
+                </div>
+
+                <Field label={t("reference")}>
+                  <input className="field" value={duesForm.reference}
+                    onChange={e => updateDues("reference", e.target.value)} />
+                </Field>
+
+                <div className="flex items-center justify-between gap-3 border border-slate-200 bg-slate-50 p-3">
+                  <div>
+                    <div className="eyebrow text-slate-400">{t("calculated")}</div>
+                    <div className="mt-1 text-xs text-slate-600">
+                      {t("lateFee")}: <Money value={duesPreview.lateFee} className="font-bold" />
+                    </div>
+                  </div>
+                  <Badge value={duesPreview.status} translate={translate} />
+                </div>
+
+                <Field label={t("notes")}>
+                  <textarea className="field" value={duesForm.notes}
+                    onChange={e => updateDues("notes", e.target.value)} />
+                </Field>
+
+                <button className="button-primary w-full" type="submit">
+                  <Icon name="Plus" size={15} /> {t("recordPayment")}
+                </button>
+              </div>
+            </form>
+
+            <form className="panel" onSubmit={submitExpense}>
+              <FormHeader
+                icon="FilePlus2"
+                title={t("expenseEntryTitle")}
+                codeValue={code("EXP", data.counters.expense + 1, 4)}
+                t={t}
+              />
+
+              <div className="space-y-3 p-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t("expenseDate")} required>
+                    <input className="field" type="date" required value={expenseForm.expenseDate}
+                      onChange={e => updateExpense("expenseDate", e.target.value)} />
+                  </Field>
+
+                  <Field label={t("category")}>
+                    <select className="field" value={expenseForm.category}
+                      onChange={e => updateExpense("category", e.target.value)}>
+                      <SelectOptions values={CATEGORIES} translate={translate} />
+                    </select>
+                  </Field>
+                </div>
+
+                <Field label={t("vendor")} required>
+                  <input className="field" required value={expenseForm.vendor}
+                    onChange={e => updateExpense("vendor", e.target.value)} />
+                </Field>
+
+                <Field label={t("description")} required>
+                  <textarea className="field" required value={expenseForm.description}
+                    onChange={e => updateExpense("description", e.target.value)} />
+                </Field>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t("paymentMethod")}>
+                    <select className="field" value={expenseForm.paymentMethod}
+                      onChange={e => updateExpense("paymentMethod", e.target.value)}>
+                      <SelectOptions values={METHODS} translate={translate} />
+                    </select>
+                  </Field>
+
+                  <Field label={t("checkRef")}>
+                    <input className="field" value={expenseForm.reference}
+                      onChange={e => updateExpense("reference", e.target.value)} />
+                  </Field>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={`${t("amount")} (₱)`} required>
+                    <input className="field tabular-nums" type="number" min="0.01" step="0.01" required
+                      value={expenseForm.amount}
+                      onChange={e => updateExpense("amount", e.target.value)} />
+                  </Field>
+
+                  <Field label={t("approvalStatus")}>
+                    <select className="field" value={expenseForm.approvalStatus}
+                      onChange={e => updateExpense("approvalStatus", e.target.value)}>
+                      <SelectOptions values={APPROVALS} translate={translate} />
+                    </select>
+                  </Field>
+                </div>
+
+                <Field label={t("receiptNotes")}>
+                  <textarea className="field" value={expenseForm.notes}
+                    onChange={e => updateExpense("notes", e.target.value)} />
+                </Field>
+
+                <button className="button-primary w-full" type="submit">
+                  <Icon name="Plus" size={15} /> {t("logExpense")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      );
+    }
+
+    function ResidentsModule({ data, setData, calculated, t, translate, notify }) {
+      const [search, setSearch] = useState("");
+      const [filter, setFilter] = useState("All");
+      const [selected, setSelected] = useState("");
+
+      const filtered = data.residents.filter(resident => {
+        const match = [
+          resident.code, resident.name, resident.address, resident.email, resident.phone
+        ].join(" ").toLowerCase().includes(search.toLowerCase());
+
+        return match && (filter === "All" || resident.membershipStatus === filter);
+      });
+
+      const totalBilled = calculated.reduce((sum, item) => sum + item.calc.billed, 0);
+      const totalPaid = calculated.reduce((sum, item) => sum + item.calc.paid, 0);
+
+      function removeSelected() {
+        if (!selected) {
+          notify(t("noSelection"), "error");
+          return;
+        }
+
+        if (data.dues.some(item => item.residentId === selected)) {
+          notify(t("residentHasDues"), "error");
+          return;
+        }
+
+        if (!window.confirm(t("deleteResidentConfirm"))) return;
+
+        setData(previous => ({
+          ...previous,
+          residents: previous.residents.filter(item => item.id !== selected)
+        }));
+        setSelected("");
+      }
+
+      return (
+        <section id="residents" className="scroll-mt-4">
+          <SectionHeading eyebrow={t("operations")} title={t("residentMasterlist")} description={t("residentDesc")} />
+
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <StatCard label={t("totalUnits")} value={data.residents.length} icon="Building2" />
+            <StatCard label={t("activeMembers")} value={data.residents.filter(r => r.membershipStatus === "Active").length} icon="Users" tone="green" />
+            <StatCard label={t("totalBilledAll")} value={<Money value={totalBilled} />} icon="FileText" tone="blue" />
+            <StatCard label={t("totalCollected")} value={<Money value={totalPaid} />} icon="Wallet" tone="green" />
+            <StatCard label={t("outstanding")} value={<Money value={totalBilled - totalPaid} />} icon="Clock3" tone="amber" />
+          </div>
+
+          <div className="panel">
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-3">
+              <input className="field max-w-md flex-1" placeholder={t("searchResidents")}
+                value={search} onChange={e => setSearch(e.target.value)} />
+              <select className="field w-auto" value={filter} onChange={e => setFilter(e.target.value)}>
+                <option value="All">{t("allStatuses")}</option>
+                <SelectOptions values={MEMBERSHIP_STATUSES} translate={translate} />
+              </select>
+              <button className="button-secondary button-danger ml-auto" type="button"
+                disabled={!selected} onClick={removeSelected}>
+                <Icon name="Trash2" size={14} /> {t("deleteSelected")}
+              </button>
+            </div>
+
+            <div className="table-wrap app-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t("selectRow")}</th>
+                    <th>{t("member")}</th>
+                    <th>{t("fullName")}</th>
+                    <th>{t("unitAddress")}</th>
+                    <th>{t("propertyType")}</th>
+                    <th>{t("residencyStatus")}</th>
+                    <th>{t("membershipStatus")}</th>
+                    <th>{t("contact")}</th>
+                    <th className="text-right">{t("monthlyDues")}</th>
+                    <th className="text-right">{t("totalBilled")}</th>
+                    <th className="text-right">{t("totalPaid")}</th>
+                    <th className="text-right">{t("currentBalance")}</th>
+                    <th>{t("notes")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.length === 0 ? (
+                    <EmptyRow colSpan={13} text={t("noResults")} />
+                  ) : filtered.map(resident => {
+                    const records = calculated.filter(item => item.residentId === resident.id);
+                    const billed = records.reduce((sum, item) => sum + item.calc.billed, 0);
+                    const paid = records.reduce((sum, item) => sum + item.calc.paid, 0);
+
+                    return (
+                      <tr key={resident.id}>
+                        <td>
+                          <input type="radio" name="selected-resident"
+                            aria-label={`${t("selectRow")} ${resident.name}`}
+                            checked={selected === resident.id}
+                            onChange={() => setSelected(resident.id)} />
+                        </td>
+                        <td className="font-mono font-bold text-[#0f2942]">{resident.code}</td>
+                        <td className="font-bold">{resident.name}</td>
+                        <td>{resident.address}</td>
+                        <td>{translate(resident.propertyType)}</td>
+                        <td>{translate(resident.residencyStatus)}</td>
+                        <td><Badge value={resident.membershipStatus} translate={translate} /></td>
+                        <td>
+                          <div>{resident.phone || "—"}</div>
+                          <div className="mt-1 text-[11px] text-slate-400">{resident.email || "—"}</div>
+                        </td>
+                        <td className="text-right"><Money value={resident.monthlyDues} /></td>
+                        <td className="text-right"><Money value={billed} /></td>
+                        <td className="text-right"><Money value={paid} /></td>
+                        <td className="text-right font-bold"><Money value={billed - paid} /></td>
+                        <td className="max-w-xs whitespace-normal text-slate-500">{resident.notes || "—"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function DuesModule({ data, setData, calculated, t, translate }) {
+      const [search, setSearch] = useState("");
+      const [status, setStatus] = useState("All");
+      const [fee, setFee] = useState("All");
+      const [month, setMonth] = useState("All");
+
+      const residentMap = Object.fromEntries(data.residents.map(r => [r.id, r]));
+      const billed = calculated.reduce((sum, item) => sum + item.calc.billed, 0);
+      const paid = calculated.reduce((sum, item) => sum + item.calc.paid, 0);
+
+      const overdueResidentIds = new Set(
+        calculated
+          .filter(item => item.calc.balance > 0 && daysBetween(item.dueDate, localToday()) > Number(data.settings.graceDays))
+          .map(item => item.residentId)
+      );
+
+      const filtered = calculated.filter(item => {
+        const resident = residentMap[item.residentId];
+        const text = [
+          item.code, resident?.code, resident?.name, item.reference
+        ].join(" ").toLowerCase();
+
+        return text.includes(search.toLowerCase()) &&
+          (status === "All" || item.calc.status === status) &&
+          (fee === "All" || item.feeType === fee) &&
+          (month === "All" || item.billingPeriod.slice(5, 7) === month);
+      });
+
+      function updateSetting(key, value) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return;
+
+        setData(previous => ({
+          ...previous,
+          settings: {
+            ...previous.settings,
+            [key]: key === "graceDays"
+              ? Math.max(0, Math.floor(number))
+              : Math.min(100, Math.max(0, number))
+          }
+        }));
+      }
+
+      function deleteRecord(id) {
+        if (!window.confirm(t("deleteDuesConfirm"))) return;
+        setData(previous => ({
+          ...previous,
+          dues: previous.dues.filter(item => item.id !== id)
+        }));
+      }
+
+      return (
+        <section id="dues" className="scroll-mt-4">
+          <SectionHeading eyebrow={t("operations")} title={t("duesTitle")} description={t("duesDesc")} />
+
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <StatCard label={t("billedWithFees")} value={<Money value={billed} />} icon="FileText" />
+            <StatCard label={t("totalCollected")} value={<Money value={paid} />} icon="Wallet" tone="green" />
+            <StatCard label={t("outstandingBalance")} value={<Money value={billed - paid} />} icon="Clock3" tone="amber" />
+            <StatCard label={t("collectionRate")} value={percent(billed ? paid / billed * 100 : 0)} icon="Percent" tone="blue" />
+            <StatCard label={t("overdueAccounts")} value={overdueResidentIds.size} icon="CircleAlert" tone="red" />
+          </div>
+
+          <div className="panel mb-4 flex flex-wrap items-end gap-3 p-4">
+            <div className="mr-auto">
+              <div className="font-extrabold text-[#0f2942]">{t("settings")}</div>
+              <div className="mt-1 text-[11px] text-slate-500">{t("settingsHelp")}</div>
+            </div>
+            <Field label={t("graceDays")}>
+              <input className="field w-24 tabular-nums" type="number" min="0" step="1"
+                value={data.settings.graceDays}
+                onChange={e => updateSetting("graceDays", e.target.value)} />
+            </Field>
+            <Field label={t("lateFeePercent")}>
+              <input className="field w-24 tabular-nums" type="number" min="0" max="100" step="0.1"
+                value={data.settings.lateFeePercent}
+                onChange={e => updateSetting("lateFeePercent", e.target.value)} />
+            </Field>
+          </div>
+
+          <div className="panel">
+            <div className="flex flex-wrap gap-2 border-b border-slate-200 p-3">
+              <input className="field min-w-[220px] flex-1" placeholder={t("searchDues")}
+                value={search} onChange={e => setSearch(e.target.value)} />
+
+              <select className="field w-auto" value={status} onChange={e => setStatus(e.target.value)}>
+                <option value="All">{t("allStatuses")}</option>
+                <SelectOptions values={["Paid", "Partial", "Pending", "Overdue"]} translate={translate} />
+              </select>
+
+              <select className="field w-auto" value={fee} onChange={e => setFee(e.target.value)}>
+                <option value="All">{t("allFeeTypes")}</option>
+                <SelectOptions values={FEE_TYPES} translate={translate} />
+              </select>
+
+              <select className="field w-auto" value={month} onChange={e => setMonth(e.target.value)}>
+                <option value="All">{t("allMonths")}</option>
+                {MONTHS.map((name, i) => (
+                  <option key={name} value={String(i + 1).padStart(2, "0")}>{name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="table-wrap app-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t("transaction")}</th>
+                    <th>{t("member")}</th>
+                    <th>{t("residentName")}</th>
+                    <th>{t("period")}</th>
+                    <th>{t("feeType")}</th>
+                    <th>{t("dueDate")}</th>
+                    <th className="text-right">{t("amountDue")}</th>
+                    <th className="text-right">{t("lateFee")}</th>
+                    <th className="text-right">{t("billed")}</th>
+                    <th className="text-right">{t("paid")}</th>
+                    <th className="text-right">{t("balance")}</th>
+                    <th>{t("paymentDate")}</th>
+                    <th>{t("method")}</th>
+                    <th>{t("reference")}</th>
+                    <th>{t("status")}</th>
+                    <th>{t("actions")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.length === 0 ? (
+                    <EmptyRow colSpan={16} text={t("noResults")} />
+                  ) : filtered.slice().reverse().map(item => {
+                    const resident = residentMap[item.residentId];
+                    return (
+                      <tr key={item.id}>
+                        <td className="font-mono font-bold text-[#0f2942]">{item.code}</td>
+                        <td className="font-mono">{resident?.code || "—"}</td>
+                        <td className="font-bold">{resident?.name || "—"}</td>
+                        <td>{displayPeriod(item.billingPeriod)}</td>
+                        <td>{translate(item.feeType)}</td>
+                        <td>{formatDate(item.dueDate)}</td>
+                        <td className="text-right"><Money value={item.calc.due} /></td>
+                        <td className="text-right"><Money value={item.calc.lateFee} /></td>
+                        <td className="text-right font-bold"><Money value={item.calc.billed} /></td>
+                        <td className="text-right"><Money value={item.calc.paid} /></td>
+                        <td className="text-right font-bold"><Money value={item.calc.balance} /></td>
+                        <td>{formatDate(item.paymentDate)}</td>
+                        <td>{item.paymentMethod ? translate(item.paymentMethod) : "—"}</td>
+                        <td>{item.reference || "—"}</td>
+                        <td><Badge value={item.calc.status} translate={translate} /></td>
+                        <td>
+                          <button className="button-secondary button-danger" type="button"
+                            aria-label={`${t("delete")} ${item.code}`} onClick={() => deleteRecord(item.id)}>
+                            <Icon name="Trash2" size={14} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function ExpensesModule({ data, setData, t, translate }) {
+      const [search, setSearch] = useState("");
+      const [status, setStatus] = useState("All");
+      const [category, setCategory] = useState("All");
+
+      const total = data.expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+      const approved = data.expenses
+        .filter(item => ["Approved", "Reimbursed"].includes(item.approvalStatus))
+        .reduce((sum, item) => sum + Number(item.amount), 0);
+      const pending = data.expenses
+        .filter(item => item.approvalStatus === "Pending")
+        .reduce((sum, item) => sum + Number(item.amount), 0);
+
+      const filtered = data.expenses.filter(item => {
+        const text = [item.code, item.vendor, item.description, item.reference]
+          .join(" ").toLowerCase();
+
+        return text.includes(search.toLowerCase()) &&
+          (status === "All" || item.approvalStatus === status) &&
+          (category === "All" || item.category === category);
+      });
+
+      function deleteExpense(id) {
+        if (!window.confirm(t("deleteExpenseConfirm"))) return;
+        setData(previous => ({
+          ...previous,
+          expenses: previous.expenses.filter(item => item.id !== id)
+        }));
+      }
+
+      return (
+        <section id="expenses" className="scroll-mt-4">
+          <SectionHeading eyebrow={t("operations")} title={t("expenseTitle")} description={t("expenseDesc")} />
+
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard label={t("totalExpenses")} value={<Money value={total} />} icon="Receipt" />
+            <StatCard label={t("approvedPaid")} value={<Money value={approved} />} icon="CircleCheck" tone="green" />
+            <StatCard label={t("pendingApproval")} value={<Money value={pending} />} icon="Clock3" tone="amber" />
+            <StatCard label={t("transactionsCount")} value={data.expenses.length} icon="List" tone="blue" />
+          </div>
+
+          <div className="panel">
+            <div className="flex flex-wrap gap-2 border-b border-slate-200 p-3">
+              <input className="field min-w-[220px] flex-1" placeholder={t("searchExpenses")}
+                value={search} onChange={e => setSearch(e.target.value)} />
+
+              <select className="field w-auto" value={status} onChange={e => setStatus(e.target.value)}>
+                <option value="All">{t("allStatuses")}</option>
+                <SelectOptions values={APPROVALS} translate={translate} />
+              </select>
+
+              <select className="field w-auto" value={category} onChange={e => setCategory(e.target.value)}>
+                <option value="All">{t("allCategories")}</option>
+                <SelectOptions values={CATEGORIES} translate={translate} />
+              </select>
+            </div>
+
+            <div className="table-wrap app-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t("voucher")}</th>
+                    <th>{t("date")}</th>
+                    <th>{t("category")}</th>
+                    <th>{t("payee")}</th>
+                    <th>{t("description")}</th>
+                    <th>{t("method")}</th>
+                    <th>{t("checkRef")}</th>
+                    <th className="text-right">{t("amount")}</th>
+                    <th>{t("approvalStatus")}</th>
+                    <th>{t("notes")}</th>
+                    <th>{t("actions")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.length === 0 ? (
+                    <EmptyRow colSpan={11} text={t("noResults")} />
+                  ) : filtered.slice().reverse().map(item => (
+                    <tr key={item.id}>
+                      <td className="font-mono font-bold text-[#0f2942]">{item.code}</td>
+                      <td>{formatDate(item.expenseDate)}</td>
+                      <td>
+                        <span className="badge border-slate-200 bg-slate-50 text-slate-600">
+                          {translate(item.category)}
+                        </span>
+                      </td>
+                      <td className="font-bold">{item.vendor}</td>
+                      <td>{item.description}</td>
+                      <td>{translate(item.paymentMethod)}</td>
+                      <td>{item.reference || "—"}</td>
+                      <td className="text-right font-bold"><Money value={item.amount} /></td>
+                      <td><Badge value={item.approvalStatus} translate={translate} /></td>
+                      <td>{item.notes || "—"}</td>
+                      <td>
+                        <button className="button-secondary button-danger" type="button"
+                          aria-label={`${t("delete")} ${item.code}`} onClick={() => deleteExpense(item.id)}>
+                          <Icon name="Trash2" size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function GroupedBarChart({ revenue, expenses, monthLabels, t }) {
+      const width = 720;
+      const height = 250;
+      const left = 64;
+      const right = 18;
+      const top = 18;
+      const bottom = 40;
+      const chartHeight = height - top - bottom;
+      const chartWidth = width - left - right;
+      const maxValue = Math.max(1, ...revenue, ...expenses);
+      const max = Math.ceil(maxValue / 5000) * 5000 || 5000;
+      const groupWidth = chartWidth / 12;
+      const barWidth = Math.min(17, groupWidth * .31);
+
+      return (
+        <div className="w-full overflow-x-auto">
+          <svg viewBox={`0 0 ${width} ${height}`} className="min-w-[540px] w-full" role="img"
+            aria-label={t("chartRevenue")}>
+            {[0, 1, 2, 3, 4].map(index => {
+              const value = max * index / 4;
+              const y = top + chartHeight - chartHeight * index / 4;
+              return (
+                <g key={index}>
+                  <line x1={left} x2={width - right} y1={y} y2={y} stroke="#e2e8f0" />
+                  <text x={left - 8} y={y + 4} textAnchor="end" fill="#94a3b8" fontSize="10">
+                    {value >= 1000 ? `${Math.round(value / 1000)}k` : Math.round(value)}
+                  </text>
+                </g>
+              );
+            })}
+
+            {monthLabels.map((label, index) => {
+              const x = left + index * groupWidth + groupWidth / 2;
+              const revenueHeight = revenue[index] / max * chartHeight;
+              const expenseHeight = expenses[index] / max * chartHeight;
+
+              return (
+                <g key={label}>
+                  <rect x={x - barWidth - 1} y={top + chartHeight - revenueHeight}
+                    width={barWidth} height={revenueHeight} fill="#0f2942">
+                    <title>{`${label} ${t("income")}: ${peso(revenue[index])}`}</title>
+                  </rect>
+                  <rect x={x + 1} y={top + chartHeight - expenseHeight}
+                    width={barWidth} height={expenseHeight} fill="#7ea0b7">
+                    <title>{`${label} ${t("expense")}: ${peso(expenses[index])}`}</title>
+                  </rect>
+                  <text x={x} y={height - 12} textAnchor="middle" fill="#64748b" fontSize="10">
+                    {label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          <div className="flex items-center justify-center gap-5 text-[11px] text-slate-500">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 bg-[#0f2942]" /> {t("income")}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 bg-[#7ea0b7]" /> {t("expense")}
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    function HorizontalBarChart({ values, translate, t }) {
+      const max = Math.max(1, ...values.map(item => item.value));
+
+      return (
+        <div className="space-y-3">
+          {values.every(item => item.value === 0) && (
+            <div className="py-2 text-xs text-slate-400">{t("noChartData")}</div>
+          )}
+
+          {values.map(item => (
+            <div key={item.label}>
+              <div className="mb-1 flex items-center justify-between gap-3 text-[11px]">
+                <span className="font-semibold text-slate-600">{translate(item.label)}</span>
+                <Money value={item.value} className="font-bold text-slate-700" />
+              </div>
+              <div className="h-2 bg-slate-100">
+                <div className="h-2 bg-[#496f89]" style={{ width: `${item.value / max * 100}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function FinancialModule({ data, calculated, t, translate, language }) {
+      const [month, setMonth] = useState("All");
+      const [status, setStatus] = useState("All");
+      const [fee, setFee] = useState("All");
+
+      const monthNames = language === "tl" ? MONTHS_TL : MONTHS;
+
+      /*
+        Status and fee filters apply to dues records.
+        Operating expenses remain included independently so the
+        statement continues to show the full expense side.
+        Month filter applies to payment and expense dates.
+      */
+      const filteredDues = calculated.filter(item => {
+        const paymentYear = item.paymentDate?.slice(0, 4);
+        const paymentMonth = item.paymentDate?.slice(5, 7);
+
+        return paymentYear === String(YEAR) &&
+          (month === "All" || paymentMonth === month) &&
+          (status === "All" || item.calc.status === status) &&
+          (fee === "All" || item.feeType === fee);
+      });
+
+      const filteredExpenses = data.expenses.filter(item => {
+        const expenseYear = item.expenseDate.slice(0, 4);
+        const expenseMonth = item.expenseDate.slice(5, 7);
+
+        return expenseYear === String(YEAR) &&
+          ["Approved", "Reimbursed"].includes(item.approvalStatus) &&
+          (month === "All" || expenseMonth === month);
+      });
+
+      const revenueRows = FEE_TYPES.map(type => ({
+        label: type,
+        values: Array.from({ length: 12 }, (_, index) =>
+          filteredDues
+            .filter(item => item.feeType === type && Number(item.paymentDate.slice(5, 7)) === index + 1)
+            .reduce((sum, item) => sum + item.calc.paid, 0)
+        )
+      }));
+
+      const expenseRows = CATEGORIES.map(category => ({
+        label: category,
+        values: Array.from({ length: 12 }, (_, index) =>
+          filteredExpenses
+            .filter(item => item.category === category && Number(item.expenseDate.slice(5, 7)) === index + 1)
+            .reduce((sum, item) => sum + Number(item.amount), 0)
+        )
+      }));
+
+      const revenue = Array.from({ length: 12 }, (_, i) =>
+        revenueRows.reduce((sum, row) => sum + row.values[i], 0)
+      );
+
+      const expenses = Array.from({ length: 12 }, (_, i) =>
+        expenseRows.reduce((sum, row) => sum + row.values[i], 0)
+      );
+
+      const net = revenue.map((value, i) => value - expenses[i]);
+      let running = 0;
+      const cumulative = net.map(value => {
+        running += value;
+        return running;
+      });
+
+      const totalRevenue = revenue.reduce((sum, value) => sum + value, 0);
+      const totalExpenses = expenses.reduce((sum, value) => sum + value, 0);
+
+      const relevantDues = calculated.filter(item =>
+        item.billingPeriod.slice(0, 4) === String(YEAR) &&
+        (month === "All" || item.billingPeriod.slice(5, 7) === month) &&
+        (status === "All" || item.calc.status === status) &&
+        (fee === "All" || item.feeType === fee)
+      );
+
+      const billed = relevantDues.reduce((sum, item) => sum + item.calc.billed, 0);
+      const paidForBilled = relevantDues.reduce((sum, item) => sum + item.calc.paid, 0);
+      const outstanding = billed - paidForBilled;
+
+      const expenseChart = expenseRows.map(row => ({
+        label: row.label,
+        value: row.values.reduce((sum, value) => sum + value, 0)
+      })).sort((a, b) => b.value - a.value);
+
+      function statementRow(label, values, options = {}) {
+        const total = options.cumulative
+          ? values[11]
+          : values.reduce((sum, value) => sum + value, 0);
+
+        const ratio = totalRevenue ? total / totalRevenue * 100 : 0;
+
+        return (
+          <tr key={label} className={options.strong ? "font-extrabold" : ""}>
+            <td className={`sticky left-0 z-10 ${options.strong ? "bg-slate-50" : "bg-white"} ${options.indent ? "pl-6" : ""}`}>
+              {label}
+            </td>
+            {values.map((value, index) => (
+              <td key={index} className="text-right"><Money value={value} /></td>
+            ))}
+            <td className="bg-slate-50 text-right font-bold"><Money value={total} /></td>
+            <td className="bg-slate-50 text-right tabular-nums">{percent(ratio)}</td>
+          </tr>
+        );
+      }
+
+      function groupRow(label) {
+        return (
+          <tr key={label}>
+            <td colSpan={15} className="bg-[#eaf0f4] text-[10px] font-extrabold tracking-[.08em] text-[#0f2942]">
+              {label}
+            </td>
+          </tr>
+        );
+      }
+
+      return (
+        <section id="financials" className="scroll-mt-4">
+          <SectionHeading eyebrow={t("overview")} title={t("financeTitle")} description={t("financeDesc")} />
+
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
+            <StatCard label={t("fiscalYear")} value={YEAR} icon="CalendarDays" />
+            <StatCard label={t("ytdRevenue")} value={<Money value={totalRevenue} />} icon="TrendingUp" tone="green" />
+            <StatCard label={t("ytdExpenses")} value={<Money value={totalExpenses} />} icon="TrendingDown" tone="blue" />
+            <StatCard label={t("netSurplus")} value={<Money value={totalRevenue - totalExpenses} />} icon="Landmark" tone="amber" />
+            <StatCard label={t("efficiency")} value={percent(billed ? paidForBilled / billed * 100 : 0)} icon="Percent" tone="blue" />
+            <StatCard label={t("outstanding")} value={<Money value={outstanding} />} icon="Clock3" tone="red" />
+          </div>
+
+          <div className="panel mb-4 flex flex-wrap items-end gap-3 p-4">
+            <Field label={t("filterMonth")}>
+              <select className="field min-w-[130px]" value={month} onChange={e => setMonth(e.target.value)}>
+                <option value="All">{t("allMonths")}</option>
+                {monthNames.map((name, i) => (
+                  <option key={i} value={String(i + 1).padStart(2, "0")}>{name}</option>
+                ))}
+              </select>
+            </Field>
+
+            <Field label={t("filterStatus")}>
+              <select className="field min-w-[150px]" value={status} onChange={e => setStatus(e.target.value)}>
+                <option value="All">{t("allStatuses")}</option>
+                <SelectOptions values={["Paid", "Partial", "Pending", "Overdue"]} translate={translate} />
+              </select>
+            </Field>
+
+            <Field label={t("filterFee")}>
+              <select className="field min-w-[180px]" value={fee} onChange={e => setFee(e.target.value)}>
+                <option value="All">{t("allFeeTypes")}</option>
+                <SelectOptions values={FEE_TYPES} translate={translate} />
+              </select>
+            </Field>
+
+            <div className="text-[11px] text-slate-500 sm:ml-auto">
+              {t("chartNote")}
+            </div>
+          </div>
+
+          <div className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <div className="panel p-4">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="font-extrabold text-[#0f2942]">{t("chartRevenue")}</h3>
+                <Icon name="ChartColumn" size={17} className="text-slate-400" />
+              </div>
+              <GroupedBarChart revenue={revenue} expenses={expenses} monthLabels={monthNames} t={t} />
+            </div>
+
+            <div className="panel p-4">
+              <div className="mb-5 flex items-center justify-between">
+                <h3 className="font-extrabold text-[#0f2942]">{t("chartExpenses")}</h3>
+                <Icon name="ChartBar" size={17} className="text-slate-400" />
+              </div>
+              <HorizontalBarChart values={expenseChart} translate={translate} t={t} />
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="border-b border-slate-200 p-4">
+              <h3 className="font-extrabold text-[#0f2942]">{t("monthlyStatement")}</h3>
+              <p className="mt-1 text-[11px] text-slate-500">{t("statementNote")}</p>
+              <p className="mt-1 text-[11px] text-slate-500">
+                {language === "tl"
+                  ? "Ang status at uri ng bayarin ay para sa dues; nananatiling kasama ang lahat ng aprubadong gastos. Ang receivables at efficiency ay batay sa billing period."
+                  : "Status and fee filters apply to dues; all approved expenses remain included. Receivables and efficiency use billing period."}
+              </p>
+            </div>
+
+            <div className="table-wrap app-scroll">
+              <table className="min-w-[1500px]">
+                <thead>
+                  <tr>
+                    <th className="sticky left-0 z-20 min-w-[220px] bg-slate-50">{t("lineItem")}</th>
+                    {monthNames.map((name, index) => <th key={index} className="text-right">{name}</th>)}
+                    <th className="text-right">{t("ytdTotal")}</th>
+                    <th className="text-right">{t("percentRevenue")}</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {groupRow(t("revenue"))}
+                  {revenueRows.map(row => statementRow(translate(row.label), row.values, { indent: true }))}
+                  {statementRow(t("totalRevenue"), revenue, { strong: true })}
+
+                  {groupRow(t("operatingExpenses"))}
+                  {expenseRows.map(row => statementRow(translate(row.label), row.values, { indent: true }))}
+                  {statementRow(t("totalOperatingExpenses"), expenses, { strong: true })}
+
+                  {statementRow(t("monthlyNet"), net, { strong: true })}
+                  {statementRow(t("cumulative"), cumulative, { strong: true, cumulative: true })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function App() {
+      const initial = useMemo(() => loadState(), []);
+      const [data, setData] = useState(initial.data);
+      const [storageWarning, setStorageWarning] = useState(initial.warning);
+      const [activeTab, setActiveTab] = useState("entry");
+      const [message, setMessage] = useState(null);
+      const [today, setToday] = useState(localToday());
+
+      const language = data.language === "tl" ? "tl" : "en";
+      const t = key => TEXT[language][key] || TEXT.en[key] || key;
+      const translate = value => language === "tl" ? (VALUE_TL[value] || value) : value;
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (error) {
+          setStorageWarning("dataWarning");
+        }
+      }, [data]);
+
+      useEffect(() => {
+        const timer = window.setInterval(() => setToday(localToday()), 60000);
+        return () => window.clearInterval(timer);
+      }, []);
+
+      useEffect(() => {
+        if (!message) return;
+        const timer = window.setTimeout(() => setMessage(null), 4000);
+        return () => window.clearTimeout(timer);
+      }, [message]);
+
+      const calculated = useMemo(() =>
+        data.dues.map(item => ({
+          ...item,
+          calc: calcDues(item, data.settings, today)
+        })),
+        [data.dues, data.settings, today]
+      );
+
+      function notify(text, type = "success") {
+        setMessage({ text, type });
+      }
+
+      function resetDemo() {
+        if (!window.confirm(t("resetConfirm"))) return;
+
+        const next = makeSeed();
+        next.language = language;
+        setData(next);
+        setStorageWarning("");
+        setActiveTab("entry");
+        notify(t("resetDone"));
+      }
+
+      function setLanguage(nextLanguage) {
+        setData(previous => ({ ...previous, language: nextLanguage }));
+      }
+
+      const tabs = [
+        { id: "entry", label: t("dataEntry"), icon: "LayoutDashboard" },
+        { id: "residents", label: t("residents"), icon: "Users" },
+        { id: "dues", label: t("dues"), icon: "Receipt" },
+        { id: "expenses", label: t("expenses"), icon: "Wallet" },
+        { id: "financials", label: t("financials"), icon: "ChartColumn" },
+        { id: "full", label: t("fullView"), icon: "PanelsTopLeft" }
+      ];
+
+      const show = section => activeTab === section || activeTab === "full";
+
+      return (
+        <div className="min-h-screen">
+          <header className="bg-[#0f2942] text-white">
+            <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-4 px-4 py-4 lg:px-7">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center border border-white/25 bg-white/5">
+                  <Icon name="Building2" size={21} />
+                </div>
+
+                <div>
+                  <h1 className="text-[15px] font-extrabold tracking-[.035em]">{t("appName")}</h1>
+                  <div className="mt-1 text-[9px] font-bold tracking-[.16em] text-slate-300">
+                    {t("appSubtitle")}
+                  </div>
+                </div>
+              </div>
+
+              <div className="no-print flex flex-wrap items-center gap-3">
+                <span className="hidden items-center gap-1.5 border border-white/20 px-2 py-1 text-[10px] font-bold tracking-wide text-slate-200 sm:inline-flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  {t("localDemo")}
+                </span>
+
+                <button type="button" onClick={resetDemo}
+                  className="inline-flex min-h-[34px] items-center gap-2 border border-white/25 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10">
+                  <Icon name="RotateCcw" size={14} /> {t("reset")}
+                </button>
+
+                <div className="flex items-center rounded-full border border-white/25 bg-white/5 p-0.5"
+                  aria-label="Language">
+                  <button type="button" onClick={() => setLanguage("en")}
+                    aria-pressed={language === "en"}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${language === "en" ? "bg-white text-[#0f2942]" : "text-slate-200"}`}>
+                    EN
+                  </button>
+                  <button type="button" onClick={() => setLanguage("tl")}
+                    aria-pressed={language === "tl"}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${language === "tl" ? "bg-white text-[#0f2942]" : "text-slate-200"}`}>
+                    Tagalog
+                  </button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <nav className="no-print border-b border-slate-200 bg-white" aria-label="Main navigation">
+            <div className="app-scroll mx-auto flex max-w-[1800px] overflow-x-auto px-4 lg:px-7">
+              {tabs.map(tab => (
+                <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)}
+                  aria-current={activeTab === tab.id ? "page" : undefined}
+                  className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-3.5 text-xs font-bold ${
+                    activeTab === tab.id
+                      ? "border-[#0f2942] text-[#0f2942]"
+                      : "border-transparent text-slate-500 hover:text-slate-800"
+                  }`}>
+                  <Icon name={tab.icon} size={15} /> {tab.label}
+                </button>
+              ))}
+            </div>
+          </nav>
+
+          <div className="border-b border-slate-200 bg-slate-50">
+            <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11px] text-slate-500 lg:px-7">
+              <span className="flex items-center gap-1.5">
+                <Icon name="HardDrive" size={13} /> {t("localNotice")}
+              </span>
+              <span className="tabular-nums">{formatDate(today)}</span>
+            </div>
+          </div>
+
+          {storageWarning && (
+            <div className="mx-auto max-w-[1800px] px-4 pt-4 lg:px-7">
+              <div role="alert" className="border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+                {t(storageWarning)}
+              </div>
+            </div>
+          )}
+
+          {message && (
+            <div className="no-print fixed right-4 top-4 z-50 max-w-sm">
+              <div role="status" className={`flex items-center gap-3 border px-4 py-3 text-xs font-bold shadow-lg ${
+                message.type === "error"
+                  ? "border-red-200 bg-red-50 text-red-800"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-800"
+              }`}>
+                <Icon name={message.type === "error" ? "CircleAlert" : "CircleCheck"} size={16} />
+                <span>{message.text}</span>
+                <button type="button" aria-label={t("close")} onClick={() => setMessage(null)}>
+                  <Icon name="X" size={14} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          <main className="mx-auto max-w-[1800px] space-y-10 px-4 py-6 lg:px-7 lg:py-8">
+            {show("entry") && (
+              <DataEntry data={data} setData={setData} t={t} translate={translate} notify={notify} today={today} />
+            )}
+
+            {show("residents") && (
+              <ResidentsModule data={data} setData={setData} calculated={calculated}
+                t={t} translate={translate} notify={notify} />
+            )}
+
+            {show("dues") && (
+              <DuesModule data={data} setData={setData} calculated={calculated}
+                t={t} translate={translate} />
+            )}
+
+            {show("expenses") && (
+              <ExpensesModule data={data} setData={setData} t={t} translate={translate} />
+            )}
+
+            {show("financials") && (
+              <FinancialModule data={data} calculated={calculated} t={t}
+                translate={translate} language={language} />
+            )}
+          </main>
+
+          <footer className="border-t border-slate-200 bg-white">
+            <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[10px] font-semibold text-slate-400 lg:px-7">
+              <span>EGUIZABAL HOA SYSTEM · PROPERTY OPERATIONS LEDGER</span>
+              <span>{t("localNotice")}</span>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
